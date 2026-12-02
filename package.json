@@ -1,6 +1,6 @@
 {
   "name": "pi-keepgoing",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Opt-in usage-limit recovery, scheduled continuation, and system-sleep protection for Pi, scoped to the current session.",
   "type": "module",
   "license": "MIT",

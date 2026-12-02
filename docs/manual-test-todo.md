@@ -20,8 +20,8 @@ Historical evidence used earlier command names and package identity. It is not v
 - [ ] In print/JSON, verify eligible automatic settled-handler recovery holds the process open, while retroactive slash activation does not advertise a disposable timer.
 - [ ] Confirm reload cancels timers, saved enabled mode restores on the intended branch, and submission history is not imported into a different session or fork.
 - [ ] Confirm the 1.0.0 headlines (`⏸ Resume is OFF. Nothing is scheduled.`, `✅ Resume is ON and watching for Claude's 5-hour usage limit. Nothing is scheduled yet.`, `⏳ Resume is ON. …`, `⚠️ Resume is ON, but nothing was scheduled.`) and the TUI status bar (`keepgoing ⏳ resumes in <n>m`, `keepgoing ✅ resume on`). Check `off` without a wait reports no cancellation.
-- [ ] Confirm every Resume report ends with `keepgoing 1.0.0` for the installed package.
-- [ ] Run `./install.sh --all-homes` (start with `status` or `--dry-run`) with several Pi homes; confirm `==> keepgoing 1.0.0` once, `Pi home: <dir>` per home and the intended `pi list` in each home.
+- [ ] Confirm every Resume report ends with `keepgoing 1.0.1` for the installed package.
+- [ ] Run `./install.sh --all-homes` (start with `status` or `--dry-run`) with several Pi homes; confirm `==> keepgoing 1.0.1` once, `Pi home: <dir>` per home and the intended `pi list` in each home.
 - [ ] On native Windows, run `.\install.ps1 status -AllHomes` and `-DryRun`, then the real action; confirm it mirrors `--all-homes`.
 
 ## Pending provider checks

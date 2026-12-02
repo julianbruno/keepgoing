@@ -38,7 +38,7 @@ test("manifest declares exactly the extension and Pi peer dependency", () => {
 test("manifest retains a dependency-free SemVer version", () => {
   const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.match(manifest.version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
-  assert.equal(manifest.version, "1.0.0");
+  assert.equal(manifest.version, "1.0.1");
   assert.equal(manifest.dependencies, undefined);
 });
 

@@ -6,7 +6,7 @@ Use the `gentle-hub-project` GitHub topic: Keepgoing is a community project for 
 
 Publish the **reviewed, installable extension** to the public repository’s `main` branch first. A documentation-only push is not a release. Check the public installation instructions and run the package tests on the exact release candidate. Use a branch descended from public `main`, not a branch containing private commit history or task notes; do not force-push.
 
-From a clone of `julianbruno/keepgoing`, run this read-only preflight for the 1.0.0 launch (Bash, Git, Node.js, GitHub CLI). It fetches the public branch, checks visibility, and reads files from that commit, not your working directory:
+From a clone of `julianbruno/keepgoing`, run this read-only preflight for the 1.0.1 launch (Bash, Git, Node.js, GitHub CLI). It fetches the public branch, checks visibility, and reads files from that commit, not your working directory:
 
 ```bash
 (
@@ -17,7 +17,7 @@ From a clone of `julianbruno/keepgoing`, run this read-only preflight for the 1.
   release=$(git rev-parse FETCH_HEAD)
   git show "$release:package.json" | node -e '
     const p = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
-    if (p.name !== "pi-keepgoing" || p.version !== "1.0.0" ||
+    if (p.name !== "pi-keepgoing" || p.version !== "1.0.1" ||
         !p.pi?.extensions?.includes("./extensions/keepgoing.ts")) process.exit(1);'
   for path in extensions/keepgoing.ts src/inhibitor.ts src/recovery.ts docs/install.md; do
     git cat-file -e "$release:$path"

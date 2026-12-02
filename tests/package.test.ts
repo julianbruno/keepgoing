@@ -12,7 +12,7 @@ const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 test("package declares the keepgoing Pi distribution identity and the approved MIT license", () => {
   assert.notEqual(manifest.private, true);
   assert.equal(manifest.name, "pi-keepgoing");
-  assert.equal(manifest.version, "1.0.0");
+  assert.equal(manifest.version, "1.0.1");
   assert.equal(manifest.license, "MIT");
   assert.equal(manifest.author, "Julian Bruno");
   assert.equal(manifest.repository.url, "git+https://github.com/julianbruno/keepgoing.git");

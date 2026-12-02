@@ -7,7 +7,7 @@ Use `/jb:keepgoing` for continuation **in the current Pi session**. It inhibits 
 | Command | What it does |
 | --- | --- |
 | `/jb:keepgoing` or `/jb:keepgoing on` | Enable automatic recovery and acquire the session sleep lease. In TUI/RPC, check the latest active-branch message for an eligible settled subscription-window error and schedule at the valid reset plus 90 seconds. Report the continuation time/countdown or scheduling failure. Without an error, wait for a new supported limit and announce its schedule or failure automatically. No immediate model turn; an existing wait is preserved. After recovery, keep watching for the next exhaustion with no continuation-count limit. |
-| `/jb:keepgoing status` | Friendly read-only waiting/monitoring/off report, truthful sleep protection, one exact local date/time with seconds and timezone, and rounded countdown. Shows observed reasons and next steps, without provider queries or model calls. Ends with the installed version, for example `keepgoing 1.0.0`. |
+| `/jb:keepgoing status` | Friendly read-only waiting/monitoring/off report, truthful sleep protection, one exact local date/time with seconds and timezone, and rounded countdown. Shows observed reasons and next steps, without provider queries or model calls. Ends with the installed version, for example `keepgoing 1.0.1`. |
 | `/jb:keepgoing wait 1h` or `/jb:keepgoing wait 24m` | Schedule one user message `Continue`. From OFF, the wait holds the session lease until dispatch or cancellation without enabling monitoring. If `on` is issued before or during the wait, monitoring stays on afterward. No prior `on` or provider reset required. A safe wait replaces any pending timer. Use a positive whole number with `m` or `h`, up to six hours. Rejected waits do not leave a newly enabled state or lease behind. |
 | `/jb:keepgoing now` | Accelerate an already pending continuation subject to timer and safety checks. It does not enable resume or create a timer. **It can run before the provider reset**: use only when deliberately trying early. |
 | `/jb:keepgoing off` | Cancel the timer and abort outstanding usage lookups, disable recovery, and release only the resume lease. The manual lease remains active. With a pending wait, the report adds `Previous wait cancelled by /jb:keepgoing off.`; without one, it reports only the off state and claims no cancellation. |
@@ -43,7 +43,7 @@ Your computer will stay awake (the screen can still turn off). Keep this Pi sess
 
 Cancel with /jb:keepgoing off or Escape.
 
-keepgoing 1.0.0
+keepgoing 1.0.1
 ```
 
 Every Resume report (`on`, `off`, `status`, rejected `wait`, and automatic announcements) ends with `keepgoing <version>`, read from the package's own `package.json`; it shows `keepgoing (version unknown)` if that file cannot be read.

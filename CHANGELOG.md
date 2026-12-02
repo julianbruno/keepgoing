@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — Patch (unreleased)
+
+### Fixes
+
+- An explicit `/jb:keepgoing on` now reschedules a provider-reset wait that was cancelled before it ran (Escape, typed input, a UI prompt, or `off`). Previously it reported `the latest usage-limit error was already handled` and scheduled nothing. A failure counts as handled only once its continuation is sent, so a repeated `on` still never sends it twice.
+
 ## 1.0.0 — Initial Keepgoing version (unreleased)
 
 ### Commands and migration
