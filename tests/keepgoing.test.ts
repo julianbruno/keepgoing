@@ -482,6 +482,41 @@ test("consumed failures and failed enqueue have specific historical outcomes", a
   assert.equal(invalid.jobs.length, 0);
 });
 
+test("an explicit on reschedules a provider wait that was cancelled before it ran", async () => {
+  const previous = process.env.TZ;
+  process.env.TZ = "America/Argentina/Buenos_Aires";
+  try {
+    const userFailure = { ...bridgeFailure, timestamp: Date.parse("2026-12-02T22:02:23.672Z"),
+      errorMessage: "Claude quota exceeded — rate limit (five_hour) — resets 7:40:00 PM: You've hit your 5-hour limit · resets 7:40pm (America/Argentina/Buenos_Aires)" };
+    for (const cancel of ["escape", "off"]) {
+      const h = harness({}, "tui");
+      h.setNow("2026-12-02T22:02:23Z");
+      await h.emit("session_start");
+      await h.emit("agent_start");
+      h.branch.push({ type: "message", id: "failure", message: userFailure });
+      await h.emit("agent_end", { messages: [userFailure] });
+      await h.emit("agent_settled", { aborted: false });
+      h.setNow("2026-12-02T22:28:28Z");
+      const command = h.commands.get("jb:keepgoing");
+      await command.handler("on", h.ctx);
+      assert.match(h.messages.at(-1)!, /Waiting for Claude's usage window to reset/);
+      if (cancel === "escape") for (const listener of [...h.terminalListeners]) listener("\u001b");
+      else await command.handler("off", h.ctx);
+      assert.equal(liveJobs(h).length, 0);
+      await command.handler("on", h.ctx);
+      assert.match(h.messages.at(-1)!, /Waiting for Claude's usage window to reset/, cancel);
+      assert.doesNotMatch(h.messages.at(-1)!, /already handled/, cancel);
+      h.advance(14 * 60_000);
+      assert.deepEqual(h.sent, [resetContinuation], cancel);
+      await command.handler("on", h.ctx);
+      assert.match(h.messages.at(-1)!, /latest usage-limit error was already handled/, cancel);
+      assert.equal(h.sent.length, 1, cancel);
+    }
+  } finally {
+    if (previous === undefined) delete process.env.TZ; else process.env.TZ = previous;
+  }
+});
+
 test("cancellation reasons are history, and navigation clears runtime diagnostics", async () => {
   for (const [event, payload, reason] of [
     ["ui_prompt_start", {}, "because a UI prompt opened"],

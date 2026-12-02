@@ -259,6 +259,8 @@ export function createExtension(inhibitor: Controller, platform: NodeJS.Platform
         state.resumes++;
         state.lastResume = timer.now();
         retryFailure = current.failure;
+        // Consumed only once dispatched: a wait cancelled before it ran can be rescheduled by an explicit on.
+        if (current.failure) consumedFailure = current.failure;
         persist();
         try {
           pi.sendUserMessage(current.reason === "timed wait" ? "Continue" : "Continue the interrupted request after the provider usage window reset. Do not make decisions for the user.", { expandPromptTemplates: false });
@@ -293,7 +295,6 @@ export function createExtension(inhibitor: Controller, platform: NodeJS.Platform
       if (!failure) clearWork(); // Replace only after the new requested wait passes every guard.
       pending = { session, deadline, reason: failure ? "provider reset" : "timed wait", ...(resetPassed ? { resetPassed } : {}), failure };
       outcome = undefined;
-      if (failure) consumedFailure = failure;
       schedule(ctx);
       return Boolean(pending);
     }
