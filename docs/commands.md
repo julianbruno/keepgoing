@@ -86,7 +86,9 @@ For troubleshooting, start Pi with the environment variable `KEEPGOING_DEBUG=1`.
 
 In both modes the complete diagnostic is at most 160 ASCII characters on one line. No free text is copied: secrets, request or account IDs, paths, URLs, timestamps, zones and control characters are all withheld. Unset `KEEPGOING_DEBUG` or set it to `0` before starting Pi for summary-only logging; only the exact value `1` enables details.
 
-The UI points to the summary; inspecting the same error again does not log it twice. Unknown messages never authorize a continuation or change retry rules. Known warnings, auth/billing failures, and monthly/weekly limits are excluded. Use an explicit `wait` if you choose the delay yourself.
+The UI points to the summary; inspecting the same error again does not log it twice. Unknown messages never authorize a continuation or change retry rules. Known warnings, auth/billing failures, and monthly limits are excluded.
+
+A weekly limit (for example Claude Bridge `rate limit (seven_day)`) is never continued. While Resume is on, the report says `No continuation was scheduled: the weekly usage limit is not supported.` and the console logs `keepgoing: provider=claude-bridge reason=weekly_usage_limit` once per error. Use an explicit `wait` if you choose the delay yourself.
 
 Pending continuation requires the same session, live sleep lease, idle Pi, no queued message or human decision. User input, Esc in TUI, human prompts/tools, session navigation, shutdown, or backend loss cancels it. Restart/reload does not replay a timer, and reboot recovery is not supported. Error-only failures inside a subagent do not trigger detection or relaunch. Retroactive `on` does not retain a timer in print/JSON single-shot modes; automatic `agent_settled` recovery can hold those modes open. Standalone command waits depend on an open interactive runtime, not a detached single-shot timer.
 

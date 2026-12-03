@@ -93,6 +93,12 @@ export function isUnrecognizedUsageLimit(provider: string, text: string): boolea
     !exclusions.test(text) && !/\bwarning\b|\b\d{1,2}%/i.test(text) && !classifyLimit(provider, text) &&
     (usageLimit.test(text) || windowSignal.test(text) || /\brate[ -]limit\b/i.test(text));
 }
+// A weekly limit is never continued; it is recognized only to tell the user why nothing was scheduled.
+export function isWeeklyLimit(provider: string, text: string): boolean {
+  return (provider === "claude-bridge" || provider === "openai-codex" || provider === "anthropic") &&
+    /\b(?:seven_day|weekly)\b/i.test(text) && /\b(?:limit|quota)\b/i.test(text) &&
+    !exclusions.test(text.replace(/\bweekly\b/gi, " ")) && !/\bwarning\b|\b\d{1,2}%/i.test(text) && !classifyLimit(provider, text);
+}
 export function boundedDeadline(timestamp: number, now: number): number | undefined {
   const deadline = timestamp + buffer;
   return Number.isFinite(deadline) && deadline > now && deadline - now <= maxWait ? deadline : undefined;

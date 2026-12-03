@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { classifyLimit, resetFromText, fallbackDeadline, resolveReset, parseWait, isUnrecognizedUsageLimit, bridgeResetFromText } from "../src/recovery.ts";
+import { classifyLimit, resetFromText, fallbackDeadline, resolveReset, parseWait, isUnrecognizedUsageLimit, isWeeklyLimit, bridgeResetFromText } from "../src/recovery.ts";
 
 test("only positive subscription-window errors from supported providers qualify", () => {
   for (const provider of ["openai-codex", "anthropic"]) {
@@ -362,6 +362,24 @@ test("unknown usage-limit candidates are diagnostic only, excluding unrelated an
     "weekly usage limit reached", "billing error; rate limit", "Claude usage warning: 95% of session limit used",
   ]) assert.equal(isUnrecognizedUsageLimit("claude-bridge", text), false, text);
   assert.equal(isUnrecognizedUsageLimit("other", "rate limit exceeded"), false);
+});
+
+test("weekly limits are recognized only to report them as unsupported", () => {
+  for (const text of [
+    "Claude quota exceeded — rate limit (seven_day) — resets 11:00:00 AM: You've hit your weekly limit · resets 11am (America/Argentina/Buenos_Aires)",
+    "Claude rate limit (weekly): You've hit your session limit · resets 1:50am (America/Argentina/Buenos_Aires)",
+    "weekly usage limit reached",
+  ]) {
+    assert.equal(isWeeklyLimit("claude-bridge", text), true, text);
+    assert.equal(classifyLimit("claude-bridge", text), false, text);
+  }
+  for (const [provider, text] of [
+    ["claude-bridge", "You've hit your 5-hour limit · resets 8:50pm (America/Argentina/Buenos_Aires)"],
+    ["claude-bridge", "Claude usage warning: 95% of weekly limit used"],
+    ["claude-bridge", "weekly limit: billing error"],
+    ["claude-bridge", "monthly usage limit reached"],
+    ["other", "weekly usage limit reached"],
+  ]) assert.equal(isWeeklyLimit(provider, text), false, text);
 });
 
 test("bridge reset picks next future zoned minute, including midnight and DST repeats", async () => {

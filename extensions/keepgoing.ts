@@ -1,5 +1,5 @@
 import { createInhibitor } from "../src/inhibitor.ts";
-import { classifyLimit, isUnrecognizedUsageLimit, parseWait, resolveReset, type Provider } from "../src/recovery.ts";
+import { classifyLimit, isUnrecognizedUsageLimit, isWeeklyLimit, parseWait, resolveReset, type Provider } from "../src/recovery.ts";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -113,13 +113,17 @@ export function createExtension(inhibitor: Controller, platform: NodeJS.Platform
     const reportedErrors = new WeakSet<object>();
     function diagnoseUnknown(ctx: ExtensionContext, message: { provider: string; errorMessage?: string }, announce = false) {
       const { provider, errorMessage } = message;
-      if (!state.enabled || typeof errorMessage !== "string" || !isUnrecognizedUsageLimit(provider, errorMessage)) return false;
-      record("not scheduled", "unrecognized usage-limit error; see the console summary",
+      if (!state.enabled || typeof errorMessage !== "string") return false;
+      const weekly = isWeeklyLimit(provider, errorMessage);
+      if (!weekly && !isUnrecognizedUsageLimit(provider, errorMessage)) return false;
+      if (weekly) record("not scheduled", "the weekly usage limit is not supported",
+        "Keepgoing only continues after the 5-hour limit. Use /jb:keepgoing wait <1h|24m> to choose a delay yourself.");
+      else record("not scheduled", "unrecognized usage-limit error; see the console summary",
         "Keep Resume on for a supported error, or use /jb:keepgoing wait <1h|24m> to choose a delay.");
       if (!reportedErrors.has(message)) {
         reportedErrors.add(message);
-        // isUnrecognizedUsageLimit checks the exact provider allowlist above.
-        const summary = `keepgoing: provider=${provider} reason=unrecognized_usage_limit`;
+        // isWeeklyLimit and isUnrecognizedUsageLimit check the exact provider allowlist above.
+        const summary = `keepgoing: provider=${provider} reason=${weekly ? "weekly_usage_limit" : "unrecognized_usage_limit"}`;
         const details = process.env.KEEPGOING_DEBUG === "1" ? debugMarkers(errorMessage) : "";
         console.warn((summary + details).slice(0, 160));
         if (announce) notify(ctx, report(ctx), "warning");

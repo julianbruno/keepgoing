@@ -860,6 +860,39 @@ for (const debug of [undefined, "0", "1"]) {
   });
 }
 
+test("a weekly limit is announced as unsupported and never scheduled", async t => {
+  const warnings: unknown[][] = [];
+  t.mock.method(console, "warn", (...args: unknown[]) => warnings.push(args));
+  const weekly = { ...bridgeFailure, timestamp: Date.parse("2026-12-03T13:50:00Z"),
+    errorMessage: "Claude quota exceeded — rate limit (seven_day) — resets 11:00:00 AM: You've hit your weekly limit · resets 11am (America/Argentina/Buenos_Aires)" };
+  const off = harness({ resolve: () => assert.fail("weekly limits must not look up resets") }, "tui");
+  await off.emit("agent_end", { messages: [weekly] });
+  await off.emit("agent_settled");
+  assert.deepEqual(off.messages, []);
+  assert.deepEqual(warnings.splice(0), []);
+  for (const route of ["settled", "on"]) {
+    const h = harness({ resolve: () => assert.fail("weekly limits must not look up resets") }, "tui");
+    h.setNow("2026-12-03T13:51:00Z");
+    const command = h.commands.get("jb:keepgoing");
+    if (route === "settled") {
+      await command.handler("on", h.ctx);
+      await h.emit("agent_end", { messages: [weekly] });
+      await h.emit("agent_settled");
+    } else {
+      h.branch.push({ type: "message", message: weekly });
+      await command.handler("on", h.ctx);
+    }
+    const report = h.messages.at(-1)!;
+    assert.match(report, /⚠️ Resume is ON, but nothing was scheduled\./, route);
+    assert.match(report, /No continuation was scheduled: the weekly usage limit is not supported\./, route);
+    assert.match(report, /Next: Keepgoing only continues after the 5-hour limit\. Use \/jb:keepgoing wait <1h\|24m> to choose a delay yourself\./, route);
+    assert.deepEqual(warnings.splice(0), [["keepgoing: provider=claude-bridge reason=weekly_usage_limit"]], route);
+    assert.equal(h.jobs.length, 0, route);
+    assert.equal(h.sent.length, 0, route);
+    assert.deepEqual(h.entries.map(entry => entry.data.resumes), [0], route);
+  }
+});
+
 test("automatic recovery announces guard rejection without scheduling or changing counters", async () => {
   const h = harness({}, "tui");
   await h.commands.get("jb:keepgoing").handler("on", h.ctx);
