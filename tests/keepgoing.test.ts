@@ -119,6 +119,21 @@ const passedReset = Date.parse("2026-11-17T19:01:30Z");
 const resetContinuation = { message: "Continue the interrupted request after the provider usage window reset. Do not make decisions for the user.", options: { expandPromptTemplates: false } };
 const liveJobs = (h: ReturnType<typeof harness>) => h.jobs.filter(job => !job.cancelled);
 
+test("a wait in seconds sends one Continue when it elapses", async () => {
+  const h = harness({}, "tui");
+  const command = h.commands.get("jb:keepgoing");
+  await command.handler("wait 1s", h.ctx);
+  assert.match(h.messages.at(-1)!, /One-off wait scheduled \(Resume is OFF\).*remaining 1s/);
+  h.advance(999);
+  assert.equal(h.sent.length, 0);
+  h.advance(1);
+  assert.deepEqual(h.sent, [{ message: "Continue", options: { expandPromptTemplates: false } }]);
+  await command.handler("wait 1 seg", h.ctx);
+  assert.match(h.messages.at(-1)!, /One-off wait scheduled \(Resume is OFF\).*remaining 1s/);
+  await command.handler("wait 1.5s", h.ctx);
+  assert.match(h.messages.at(-1)!, /wait duration is invalid \(maximum 6h\)[\s\S]*Next: Provide a positive whole-number duration in seconds, minutes or hours, up to 6h\./);
+});
+
 test("the waiting status bar shows just the countdown", async () => {
   const h = harness({}, "tui");
   let status: string | undefined;
@@ -1322,14 +1337,14 @@ test("inhibit subcommand is dispatched independently of resume state", async () 
 test("unknown arguments show the single-command usage without changing state", async () => {
   const h = harness({}, "tui");
   for (const arg of ["bogus", "inhibiton", "ON"]) await h.commands.get("jb:keepgoing").handler(arg, h.ctx);
-  assert.deepEqual(h.messages, Array(3).fill("Usage: /jb:keepgoing [on|off|status|now|wait <1h|24m>] or /jb:keepgoing inhibit on|off|status"));
+  assert.deepEqual(h.messages, Array(3).fill("Usage: /jb:keepgoing [on|off|status|now|wait <1h|24m|30s>] or /jb:keepgoing inhibit on|off|status"));
   assert.deepEqual([h.entries.length, h.owners.size, h.jobs.length], [0, 0, 0]);
 });
 
 test("argument completions cover resume arguments and inhibit subarguments", () => {
   const command = harness().commands.get("jb:keepgoing");
   const item = (value: string, label = value) => ({ value, label });
-  assert.equal(command.description, "Watch usage limits (on), schedule one Continue without enabling monitoring (wait <1h|24m>), manage recovery (off, status, now), or keep the system awake (inhibit on|off|status)");
+  assert.equal(command.description, "Watch usage limits (on), schedule one Continue without enabling monitoring (wait <1h|24m|30s>), manage recovery (off, status, now), or keep the system awake (inhibit on|off|status)");
   assert.deepEqual(command.getArgumentCompletions(""), ["on", "off", "status", "now", "wait", "inhibit"].map(value => item(value)));
   assert.deepEqual(command.getArgumentCompletions("o"), [item("on"), item("off")]);
   assert.deepEqual(command.getArgumentCompletions("in"), [item("inhibit")]);

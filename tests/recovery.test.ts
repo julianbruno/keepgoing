@@ -421,6 +421,15 @@ test("reset parser bounds waits and fallback grows only to sixty minutes", () =>
   assert.equal(parseWait("5m"), 300_000);
   assert.equal(parseWait("1h"), 3_600_000);
   assert.equal(parseWait("7h"), undefined);
+  assert.equal(parseWait("1s"), 1_000);
+  assert.equal(parseWait("21600s"), 21_600_000);
+  assert.equal(parseWait("21601s"), undefined);
+  assert.equal(parseWait("0s"), undefined);
+  assert.equal(parseWait("1.5s"), undefined);
+  for (const text of ["1 s", "1seg", "1 seg", "1 sec", "1 second", "1 segundo", "1 S"]) assert.equal(parseWait(text), 1_000, text);
+  for (const text of ["2 m", "2min", "2 mins", "2 minutes", "2 minutos"]) assert.equal(parseWait(text), 120_000, text);
+  for (const text of ["2 h", "2hr", "2 hrs", "2 hours", "2 horas"]) assert.equal(parseWait(text), 7_200_000, text);
+  for (const text of ["1", "s", "1 ss", "1 segx", "1 d", "-1s", "1s 2m"]) assert.equal(parseWait(text), undefined, text);
 });
 
 test("reset instructions select the buffered instant, never the noon log prefix", () => {

@@ -156,9 +156,10 @@ export function fallbackDeadline(attempt: number, now = Date.now()): number {
   return now + [10, 20, 40, 60][Math.min(Math.max(0, attempt), 3)] * minute;
 }
 export function parseWait(text: string): number | undefined {
-  const match = /^(\d+)(m|h)$/.exec(text);
+  // A whole number and one unit, optionally spaced, in English or Spanish: 1s, 1 seg, 24 min, 2 horas.
+  const match = /^(\d+)\s*(?:(s|secs?|seconds?|segs?|segundos?)|(m|mins?|minutes?|minutos?)|(h|hrs?|hours?|horas?))$/i.exec(text);
   if (!match) return undefined;
-  const value = Number(match[1]) * (match[2] === "h" ? 60 : 1) * minute;
+  const value = Number(match[1]) * (match[2] ? 1_000 : match[3] ? minute : 60 * minute);
   return value > 0 && value <= maxWait ? value : undefined;
 }
 

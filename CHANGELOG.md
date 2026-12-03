@@ -6,6 +6,7 @@
 
 - An explicit `/jb:keepgoing on` now reschedules a provider-reset wait that was cancelled before it ran (Escape, typed input, a UI prompt, or `off`). Previously it reported `the latest usage-limit error was already handled` and scheduled nothing. A failure counts as handled only once its continuation is sent, so a repeated `on` still never sends it twice.
 - A weekly usage limit (Claude Bridge `seven_day`) is no longer ignored silently. While Resume is on, the report says `the weekly usage limit is not supported` and suggests `/jb:keepgoing wait`, and the console logs `reason=weekly_usage_limit`. It is still never continued automatically.
+- `/jb:keepgoing wait` accepts seconds and more unit spellings, with or without a space: `30s`, `1 seg`, `24 min`, `2 horas`. The limit is still six hours and the number must be a positive whole number.
 
 ## 1.0.0 — Initial Keepgoing version (unreleased)
 

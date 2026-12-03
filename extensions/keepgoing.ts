@@ -382,7 +382,7 @@ export function createExtension(inhibitor: Controller, platform: NodeJS.Platform
       }
     }
     pi.registerCommand(commandName, {
-      description: "Watch usage limits (on), schedule one Continue without enabling monitoring (wait <1h|24m>), manage recovery (off, status, now), or keep the system awake (inhibit on|off|status)",
+      description: "Watch usage limits (on), schedule one Continue without enabling monitoring (wait <1h|24m|30s>), manage recovery (off, status, now), or keep the system awake (inhibit on|off|status)",
       getArgumentCompletions: prefix => {
         const matches = (/^inhibit\s/.test(prefix) ? inhibitOptions : options)
           .filter(({ value }) => value.startsWith(prefix.replace(/^inhibit\s+/, "inhibit ")));
@@ -449,7 +449,7 @@ export function createExtension(inhibitor: Controller, platform: NodeJS.Platform
           if (!delay || promptDepth || activeDecisions.size ||
             !ctx.isIdle() || ctx.hasPendingMessages()) {
             record("not scheduled", !delay ? "wait duration is invalid (maximum 6h)" : guard(ctx, false) ?? "wait rejected",
-              !delay ? "Provide a positive whole-number duration in minutes or hours, up to 6h." : undefined);
+              !delay ? "Provide a positive whole-number duration in seconds, minutes or hours, up to 6h." : undefined);
             notify(ctx, `No safe wait scheduled.\n${report(ctx)}`, "warning");
           } else {
             if (!state.enabled && !pending) {
@@ -470,7 +470,7 @@ export function createExtension(inhibitor: Controller, platform: NodeJS.Platform
               notify(ctx, `No safe wait scheduled.\n${report(ctx)}`, "warning");
             }
           }
-        } else notify(ctx, "Usage: /jb:keepgoing [on|off|status|now|wait <1h|24m>] or /jb:keepgoing inhibit on|off|status", "warning");
+        } else notify(ctx, "Usage: /jb:keepgoing [on|off|status|now|wait <1h|24m|30s>] or /jb:keepgoing inhibit on|off|status", "warning");
         status(ctx);
       },
     });
